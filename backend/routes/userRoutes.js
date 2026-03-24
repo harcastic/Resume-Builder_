@@ -4,7 +4,7 @@ import { protect }from '../middlewares/authMiddleware.js'
 
 const userRoutes = express.Router();
 
-userRoutes.post("/register" , registerUser);
+userRoutes.post("/register" , registerUser); 
 userRoutes.post("/login", loginUser); 
 
 //protect route as  token is required

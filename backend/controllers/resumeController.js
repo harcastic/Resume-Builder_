@@ -1,5 +1,5 @@
 import Resume from '../models/resumeModel.js'
-import js from 'js'
+import fs from 'fs'
 import path from 'path'
 
 export const createResume = async (req, res) =>{
@@ -70,7 +70,7 @@ export const createResume = async (req, res) =>{
             interests: [''],
         };
 
-        const newResume =  new Resume.create({
+        const newResume =  await Resume.create({
             userId : req.user._id,
             title,
             ...defaultResumeData,
@@ -83,10 +83,10 @@ export const createResume = async (req, res) =>{
     }
 }
 
-// GET RESUME FUNCTION
+// GET RESUME FUNCTION 
 export const getUserResume = async (req, res) =>{
     try {
-        const resumes = Resume.find({userId : req.user._id }).sort({
+        const resumes =await Resume.find({userId : req.user._id }).sort({
             updatedAt : -1,
         });
         res.json(resumes);    
@@ -99,7 +99,7 @@ export const getUserResume = async (req, res) =>{
 // GET RESUME BY ID
 export const getResumeById = async (req, res) =>{
     try {
-        const resume = Resume.findById({ _id: req.params.id , userId: req.user_id }) 
+        const resume =await Resume.findById({ _id: req.params.id , userId: req.user_id }) 
         if(!resume){
             return res.status(404).json({message: "Resume not found"});
         }   
@@ -156,11 +156,15 @@ export const deleteResume = async (req, res) =>{
             }
         }
 
-        if(resume.profileInfo?.profilePreviewUrl){
-            const oldProfile  = path.join(uploadsFolder, path.basename(resume.profileInfo.profilePreviewUrl))
-        }
-        if(fs.existsSync(oldProfile)){
-            fs.unlinkSync(oldProfile)
+        if (resume.profileInfo?.profilePreviewUrl) {
+            const oldProfile = path.join(
+                uploadsFolder,
+                path.basename(resume.profileInfo.profilePreviewUrl)
+            );
+
+            if (fs.existsSync(oldProfile)) {
+                fs.unlinkSync(oldProfile);
+            }
         }
 
         // DELETE RESUME DOC
